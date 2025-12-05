@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Chat - MILA VOLA MADAGASCAR</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 300px;
+            background: white;
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .admin-header h1 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .admin-header p {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .users-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .user-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.3s;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .user-item:hover {
+            background: #f8f9fa;
+        }
+
+        .user-item.active {
+            background: #e3f2fd;
+            border-left: 4px solid #4b6cb7;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .last-message {
+            font-size: 12px;
+            color: #666;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 3px;
+        }
+
+        .unread-badge {
+            background: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #f8f9fa;
+        }
+
+        .chat-header {
+            background: white;
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .current-user {
+            display: flex;
+            align-items: center;
+        }
+
+        .current-user-avatar {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .current-user-info h3 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 3px;
+        }
+
+        .current-user-info p {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .messages-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            max-width: 70%;
+        }
+
+        .admin-message {
+            align-items: flex-end;
+            margin-left: auto;
+        }
+
+        .user-message {
+            align-items: flex-start;
+        }
+
+        .message-bubble {
+            padding: 12px 15px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .admin-message .message-bubble {
+            background: #4b6cb7;
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .user-message .message-bubble {
+            background: white;
+            color: #333;
+            border: 1px solid #e0e0e0;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-image {
+            max-width: 250px;
+            max-height: 250px;
+            border-radius: 10px;
+            margin-top: 5px;
+            cursor: pointer;
+            border: 1px solid #ddd;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        .chat-input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .emoji-btn, .file-btn, .send-btn {
+            background: none;
+            border: none;
+            color: #4b6cb7;
+            font-size: 20px;
+            cursor: pointer;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .emoji-btn:hover, .file-btn:hover, .send-btn:hover {
+            background: #f5f5f5;
+        }
+
+        .emoji-picker {
+            position: absolute;
+            bottom: 80px;
+            right: 20px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 10px;
+            display: none;
+            flex-wrap: wrap;
+            width: 200px;
+            gap: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .emoji-picker span {
+            cursor: pointer;
+            font-size: 20px;
+            padding: 5px;
+        }
+
+        .emoji-picker span:hover {
+            background: #f5f5f5;
+            border-radius: 5px;
+        }
+
+        .no-chat-selected {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .no-chat-selected i {
+            font-size: 60px;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+
+        .empty-state {
+            display: none;
+        }
+
+        .empty-state.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="admin-header">
+            <h1>MILA VOLA MADAGASCAR</h1>
+            <p>Interface d'administration</p>
+        </div>
+        
+        <div class="users-list" id="usersList">
+            <!-- Liste des utilisateurs -->
+        </div>
+    </div>
+
+    <!-- Zone de chat -->
+    <div class="chat-area">
+        <div class="empty-state active" id="emptyState">
+            <div class="no-chat-selected">
+                <i class="fas fa-comments"></i>
+                <h2>Sélectionnez une conversation</h2>
+                <p>Choisissez un utilisateur dans la liste pour commencer à discuter</p>
+            </div>
+        </div>
+
+        <div class="chat-header" id="chatHeader" style="display: none;">
+            <div class="current-user">
+                <div class="current-user-avatar" id="currentUserAvatar">U</div>
+                <div class="current-user-info">
+                    <h3 id="currentUserName">Utilisateur</h3>
+                    <p id="currentUserStatus">En ligne</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="messages-container" id="messagesContainer" style="display: none;">
+            <!-- Messages seront chargés ici -->
+        </div>
+        
+        <div class="chat-input-area" id="chatInputArea" style="display: none;">
+            <input type="text" class="message-input" id="messageInput" placeholder="Tapez votre message..." onkeypress="handleKeyPress(event)">
+            <button class="emoji-btn" onclick="toggleEmojiPicker()">
+                <i class="far fa-smile"></i>
+            </button>
+            <button class="file-btn">
+                <label for="imageUpload" style="cursor: pointer;">
+                    <i class="fas fa-image"></i>
+                </label>
+                <input type="file" id="imageUpload" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+            </button>
+            <button class="send-btn" onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+            
+            <div class="emoji-picker" id="emojiPicker">
+                <span onclick="addEmoji('😀')">😀</span>
+                <span onclick="addEmoji('😊')">😊</span>
+                <span onclick="addEmoji('👍')">👍</span>
+                <span onclick="addEmoji('❤️')">❤️</span>
+                <span onclick="addEmoji('🎉')">🎉</span>
+                <span onclick="addEmoji('🔥')">🔥</span>
+                <span onclick="addEmoji('👋')">👋</span>
+                <span onclick="addEmoji('😎')">😎</span>
+                <span onclick="addEmoji('🤔')">🤔</span>
+                <span onclick="addEmoji('😂')">😂</span>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { 
+            getFirestore, 
+            collection, 
+            addDoc, 
+            query, 
+            where, 
+            orderBy, 
+            onSnapshot,
+            serverTimestamp,
+            doc,
+            updateDoc,
+            setDoc,
+            getDocs,
+            getDoc
+        } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCKOfOqZLr7BGmZbs87Co3tjkSS11rj2M0",
+            authDomain: "mila-vola-55d6e.firebaseapp.com",
+            databaseURL: "https://mila-vola-55d6e-default-rtdb.firebaseio.com",
+            projectId: "mila-vola-55d6e",
+            storageBucket: "mila-vola-55d6e.firebasestorage.app",
+            messagingSenderId: "968310917440",
+            appId: "1:968310917440:web:6cec76c1c5a502f98912a5",
+            measurementId: "G-77V0HPGTV7"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let currentUserId = null;
+        let currentImage = null;
+
+        // Charger les utilisateurs
+        async function loadUsers() {
+            const usersList = document.getElementById('usersList');
+            
+            const usersRef = collection(db, 'users');
+            const q = query(usersRef, orderBy('lastActive', 'desc'));
+            
+            onSnapshot(q, (snapshot) => {
+                usersList.innerHTML = '';
+                
+                snapshot.forEach((docSnap) => {
+                    const user = docSnap.data();
+                    displayUser(user);
+                });
+            });
+        }
+
+        // Afficher un utilisateur dans la liste
+        function displayUser(user) {
+            const usersList = document.getElementById('usersList');
+            const userDiv = document.createElement('div');
+            userDiv.className = 'user-item';
+            userDiv.dataset.userId = user.userId;
+            userDiv.onclick = () => selectUser(user);
+            
+            // Récupérer le dernier message
+            getLastMessage(user.userId).then(lastMessage => {
+                const avatarLetter = user.username ? user.username.charAt(0).toUpperCase() : 'U';
+                const lastMessageTime = user.lastActive ? 
+                    new Date(user.lastActive.toDate()).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
+                
+                userDiv.innerHTML = `
+                    <div class="user-avatar">${avatarLetter}</div>
+                    <div class="user-info">
+                        <div class="user-name">${user.username || 'Utilisateur'}</div>
+                        <div class="last-message">${lastMessage || 'Aucun message'}</div>
+                        <div class="message-time">${lastMessageTime}</div>
+                    </div>
+                    <div class="unread-badge" id="badge-${user.userId}" style="display: none;">0</div>
+                `;
+                
+                // Vérifier les messages non lus
+                checkUnreadMessages(user.userId);
+            });
+            
+            usersList.appendChild(userDiv);
+        }
+
+        // Récupérer le dernier message
+        async function getLastMessage(userId) {
+            try {
+                const messagesRef = collection(db, 'conversations', userId, 'messages');
+                const q = query(messagesRef, orderBy('timestamp', 'desc'), limit(1));
+                const snapshot = await getDocs(q);
+                
+                if (!snapshot.empty) {
+                    const lastMessage = snapshot.docs[0].data();
+                    return lastMessage.text || '📎 Image';
+                }
+                return 'Aucun message';
+            } catch (error) {
+                console.error('Erreur:', error);
+                return 'Aucun message';
+            }
+        }
+
+        // Sélectionner un utilisateur
+        async function selectUser(user) {
+            currentUserId = user.userId;
+            
+            // Mettre à jour l'interface
+            document.getElementById('emptyState').classList.remove('active');
+            document.getElementById('chatHeader').style.display = 'flex';
+            document.getElementById('messagesContainer').style.display = 'block';
+            document.getElementById('chatInputArea').style.display = 'flex';
+            
+            // Mettre à jour les infos de l'utilisateur
+            document.getElementById('currentUserName').textContent = user.username;
+            document.getElementById('currentUserAvatar').textContent = user.username ? user.username.charAt(0).toUpperCase() : 'U';
+            
+            // Charger les messages
+            loadMessages(user.userId);
+            
+            // Marquer comme lu
+            markMessagesAsRead(user.userId);
+            
+            // Mettre à jour le badge
+            document.getElementById(`badge-${user.userId}`).style.display = 'none';
+            
+            // Mettre en surbrillance l'utilisateur sélectionné
+            document.querySelectorAll('.user-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+        }
+
+        // Charger les messages
+        async function loadMessages(userId) {
+            const messagesContainer = document.getElementById('messagesContainer');
+            messagesContainer.innerHTML = '';
+            
+            const messagesRef = collection(db, 'conversations', userId, 'messages');
+            const q = query(messagesRef, orderBy('timestamp', 'asc'));
+            
+            onSnapshot(q, (snapshot) => {
+                messagesContainer.innerHTML = '';
+                
+                snapshot.forEach((doc) => {
+                    const message = doc.data();
+                    displayMessage(message);
+                });
+                
+                scrollToBottom();
+            });
+        }
+
+        // Afficher un message
+        function displayMessage(message) {
+            const messagesContainer = document.getElementById('messagesContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${message.sender === 'admin' ? 'admin-message' : 'user-message'}`;
+            
+            const time = message.timestamp ? message.timestamp.toDate().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            let messageContent = '';
+            if (message.image) {
+                messageContent = `<img src="${message.image}" class="message-image" onclick="openImage('${message.image}')">`;
+            }
+            if (message.text) {
+                messageContent += `<div class="message-bubble">${message.text}</div>`;
+            }
+            
+            messageDiv.innerHTML = `
+                ${messageContent}
+                <div class="message-time">${time}</div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+        }
+
+        // Envoyer un message
+        window.sendMessage = async function() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            
+            if (!text && !currentImage) {
+                return;
+            }
+
+            if (!currentUserId) {
+                alert('Veuillez sélectionner un utilisateur');
+                return;
+            }
+
+            try {
+                const messagesRef = collection(db, 'conversations', currentUserId, 'messages');
+                await addDoc(messagesRef, {
+                    sender: 'admin',
+                    text: text,
+                    image: currentImage || null,
+                    timestamp: serverTimestamp(),
+                    read: false
+                });
+
+                // Mettre à jour l'utilisateur
+                const userDocRef = doc(db, 'users', currentUserId);
+                await updateDoc(userDocRef, {
+                    lastActive: serverTimestamp(),
+                    hasUnreadMessages: true
+                });
+
+                input.value = '';
+                currentImage = null;
+                scrollToBottom();
+            } catch (error) {
+                console.error('Erreur lors de l\'envoi:', error);
+                alert('Erreur lors de l\'envoi du message');
+            }
+        };
+
+        // Gérer l'upload d'image
+        window.handleImageUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Vérifier la taille (15 Mo max)
+            if (file.size > 15 * 1024 * 1024) {
+                alert('L\'image est trop grande (max 15 Mo). Réduction en cours...');
+                compressImage(file);
+            } else {
+                convertToBase64(file);
+            }
+        };
+
+        // Convertir en base64
+        function convertToBase64(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentImage = e.target.result;
+                document.getElementById('messageInput').value = '📎 Image prête à envoyer';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Compresser l'image
+        function compressImage(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    
+                    // Calculer les nouvelles dimensions
+                    let width = img.width;
+                    let height = img.height;
+                    const maxDimension = 1024;
+                    
+                    if (width > height && width > maxDimension) {
+                        height = (height * maxDimension) / width;
+                        width = maxDimension;
+                    } else if (height > maxDimension) {
+                        width = (width * maxDimension) / height;
+                        height = maxDimension;
+                    }
+                    
+                    canvas.width = width;
+                    canvas.height = height;
+                    
+                    // Dessiner l'image compressée
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    // Convertir en base64 avec qualité réduite
+                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+                    currentImage = compressedBase64;
+                    document.getElementById('messageInput').value = '📎 Image compressée prête à envoyer';
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Ouvrir l'image en grand
+        window.openImage = function(imageSrc) {
+            const imgWindow = window.open('');
+            imgWindow.document.write(`<img src="${imageSrc}" style="width:100%; height:auto;">`);
+        };
+
+        // Gérer les emojis
+        window.toggleEmojiPicker = function() {
+            const picker = document.getElementById('emojiPicker');
+            picker.style.display = picker.style.display === 'flex' ? 'none' : 'flex';
+        };
+
+        window.addEmoji = function(emoji) {
+            const input = document.getElementById('messageInput');
+            input.value += emoji;
+            document.getElementById('emojiPicker').style.display = 'none';
+        };
+
+        // Gérer la touche Entrée
+        window.handleKeyPress = function(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        };
+
+        // Vérifier les messages non lus
+        async function checkUnreadMessages(userId) {
+            const messagesRef = collection(db, 'conversations', userId, 'messages');
+            const q = query(messagesRef, where('sender', '==', 'admin'), where('read', '==', false));
+            
+            onSnapshot(q, (snapshot) => {
+                const badge = document.getElementById(`badge-${userId}`);
+                if (!snapshot.empty) {
+                    badge.textContent = snapshot.size > 9 ? '9+' : snapshot.size;
+                    badge.style.display = 'flex';
+                } else {
+                    badge.style.display = 'none';
+                }
+            });
+        }
+
+        // Marquer les messages comme lus
+        async function markMessagesAsRead(userId) {
+            const messagesRef = collection(db, 'conversations', userId, 'messages');
+            const q = query(messagesRef, where('sender', '==', 'admin'), where('read', '==', false));
+            
+            onSnapshot(q, (snapshot) => {
+                snapshot.forEach(async (docSnap) => {
+                    await updateDoc(docSnap.ref, {
+                        read: true
+                    });
+                });
+            });
+        }
+
+        // Défiler vers le bas
+        function scrollToBottom() {
+            const container = document.getElementById('messagesContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Helper function pour limiter les requêtes
+        function limit(count) {
+            return {
+                limit: count
+            };
+        }
+
+        // Initialiser
+        loadUsers();
+    </script>
+</body>
+</html>
